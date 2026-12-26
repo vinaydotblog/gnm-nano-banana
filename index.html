@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd93d">
+<meta name="description" content="Four mobile-first demos that pose and shape a GNM Body 3D human model, then turn the render into images with Nano Banana.">
+<title>GNM Body × Nano Banana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="back" id="back" href="#" hidden aria-label="All demos">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <h1 id="title">GNM Body × Nano Banana</h1>
+  <button class="keybtn" id="keyBtn" type="button"><span class="dot" id="keyDot"></span><span id="keyLbl">API key</span></button>
+</header>
+
+<main id="home" class="home">
+  <section class="hero">
+    <div class="hero-text">
+      <h2>Pose a real 3D body. Get the picture.</h2>
+      <p>GNM Body is Google's open parametric model of the whole human body: 352 shape dimensions and 195 joint angles, learned from real scans. Nano Banana turns its render into any person, outfit, style or scene, keeping the exact pose, proportions and camera.</p>
+      <ol class="steps">
+        <li><span><b>Shape and pose</b> a GNM body in 3D.</span></li>
+        <li><span><b>Frame the shot.</b> The frame goes to Nano Banana as a pose guide.</span></li>
+        <li><span><b>Describe it.</b> Nano Banana renders it to match.</span></li>
+      </ol>
+    </div>
+    <img class="hero-img" src="assets/thumbs/hero.jpg" alt="Five GNM Body figures in different poses and body shapes" width="1200" height="760">
+  </section>
+  <section class="cards" id="cards"></section>
+  <footer class="credits">
+    <p>GNM Body v4 preview by Google, Apache 2.0 (<a href="https://github.com/google/gnm" target="_blank" rel="noopener">github.com/google/gnm</a>). Images by Nano Banana through the Gemini API, called from your browser with your own key. three.js, MIT.</p>
+  </footer>
+</main>
+
+<main id="demo" class="demo" hidden>
+  <section class="stage" id="stage">
+    <div class="vp" id="vp"></div>
+    <div class="hud top" id="hudTop"></div>
+    <div class="hud bottom" id="hudBottom"></div>
+    <div class="loading" id="loading">
+      <p>Loading GNM Body</p>
+      <div class="meter"><i id="meterBar"></i></div>
+      <small id="meterTxt">Starting…</small>
+    </div>
+  </section>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <section class="panel" id="panel"></section>
+  <footer class="go">
+    <button class="primary" id="goBtn" type="button">Generate</button>
+    <small id="goHint"></small>
+  </footer>
+</main>
+
+<dialog id="keySheet" class="sheet">
+  <form method="dialog" id="keyForm">
+    <h2>Nano Banana settings</h2>
+    <p class="small" id="keyWhy">Your key is kept in this browser only and sent only to Google's Gemini API.</p>
+    <label for="apiKey">Gemini API key</label>
+    <div class="inline">
+      <input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key">
+      <button type="button" class="ghost" id="showKey">Show</button>
+    </div>
+    <p class="small">No key yet? Create one in <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
+    <label for="modelId">Image model</label>
+    <input id="modelId" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="imgSize">Resolution</label>
+    <select id="imgSize">
+      <option value="">Model default</option>
+      <option value="1K">1K</option>
+      <option value="2K">2K</option>
+      <option value="4K">4K</option>
+    </select>
+    <div class="actions">
+      <button type="button" class="ghost" id="cancelKey">Cancel</button>
+      <button value="save" class="primary" id="saveKey">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lbLabel">
+  <div class="lb-top">
+    <span id="lbLabel"></span>
+    <button class="ghost dark" id="lbClose" type="button">Close</button>
+  </div>
+  <div class="lb-view" id="lbView">
+    <img id="lbImg" alt="">
+    <img id="lbGuide" class="lb-guide" alt="Pose guide sent to Nano Banana">
+    <p class="lb-msg" id="lbMsg"></p>
+  </div>
+  <div class="lb-wipe">
+    <label for="lbWipe">Guide</label>
+    <input type="range" id="lbWipe" min="0" max="100" value="0" aria-label="Compare result with pose guide">
+    <span>Result</span>
+  </div>
+  <div class="lb-bar">
+    <button class="ghost dark" id="lbPrev" type="button" aria-label="Previous">Prev</button>
+    <button class="ghost dark" id="lbPlay" type="button">Play</button>
+    <button class="primary" id="lbSave" type="button">Save</button>
+    <button class="ghost dark" id="lbCopy" type="button">Copy prompt</button>
+    <button class="ghost dark" id="lbNext" type="button" aria-label="Next">Next</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="js/gnm.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/banana.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
